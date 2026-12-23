@@ -11,6 +11,10 @@ export class LandingPage {
   private readonly allCollectionLink: Locator;
   private readonly faqNavigation: Locator;
   private readonly contactNavigation: Locator;
+  private readonly searchNavigation: Locator;
+  private readonly trackOrderNavigation: Locator;
+  private readonly cartNavigation: Locator;
+  private readonly cartDrawerCloseButton: Locator;
   private readonly viewCollectionButton: Locator;
 
   constructor(page: Page) {
@@ -35,6 +39,17 @@ export class LandingPage {
     this.contactNavigation = this.headerNav
       .getByRole("link")
       .filter({ hasText: "Contact" });
+    this.searchNavigation = this.headerNav.getByRole("link").nth(5);
+    this.trackOrderNavigation = this.headerNav
+      .getByRole("link")
+      .filter({ hasText: /^$/ })
+      .nth(1);
+    this.cartNavigation = this.headerNav
+      .getByRole("button")
+      .filter({ hasText: /^$/ });
+    this.cartDrawerCloseButton = this.page
+      .getByRole("button")
+      .filter({ hasText: /^$/ });
     this.viewCollectionButton = this.page.getByRole("button", {
       name: "View Our Collection",
     });
@@ -73,6 +88,22 @@ export class LandingPage {
     await expect(this.page).toHaveURL(navUrl.contact);
   }
 
+  async navigateToSearch(): Promise<void> {
+    await this.searchNavigation.click();
+    await expect(this.page).toHaveURL(navUrl.search);
+  }
+
+  async navigateToTrackOrder(): Promise<void> {
+    await this.trackOrderNavigation.click();
+    await expect(this.page).toHaveURL(navUrl.track);
+  }
+
+  async clickAndCloseCart(): Promise<void> {
+    await this.cartNavigation.click();
+    await expect(this.page.getByText("Items in Cart")).toBeVisible();
+    await this.cartDrawerCloseButton.click();
+  }
+
   async navigateToHeaderNavs(): Promise<void> {
     const headerNavs = [
       await this.navigateToHome(),
@@ -80,12 +111,16 @@ export class LandingPage {
       await this.navigateToCollection(),
       await this.navigateToFaq(),
       await this.navigateToContact(),
+      await this.navigateToSearch(),
+      await this.navigateToTrackOrder(),
     ];
 
     for (const goToHeaderNavs of headerNavs) {
       goToHeaderNavs;
       await this.navigateToHome();
     }
+
+    await this.clickAndCloseCart();
   }
 
   // Hero
