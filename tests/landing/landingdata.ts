@@ -7,4 +7,6 @@ export const navUrl = {
   collection: `${config.url}/collection`,
   faq: `${config.url}/faq`,
   contact: `${config.url}/contact`,
+  search: `${config.url}/search`,
+  track: `${config.url}/track-order`,
 };
