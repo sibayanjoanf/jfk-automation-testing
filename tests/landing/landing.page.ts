@@ -17,6 +17,9 @@ export class LandingPage {
   private readonly cartNavigation: Locator;
   private readonly cartDrawerCloseButton: Locator;
   private readonly viewCollectionButton: Locator;
+  private readonly categorySection: Locator;
+  private readonly categoryLink: Locator;
+  private readonly categoryHeader: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -57,6 +60,11 @@ export class LandingPage {
     this.viewCollectionButton = this.page.getByRole("button", {
       name: "View Our Collection",
     });
+    this.categorySection = this.page
+      .locator("section")
+      .filter({ hasText: "Product Category" });
+    this.categoryLink = this.categorySection.getByRole("link");
+    this.categoryHeader = this.page.locator("h1");
   }
 
   async goToBaseUrl(): Promise<void> {
@@ -133,5 +141,34 @@ export class LandingPage {
     await expect(this.heroInfoText).toBeVisible();
     await this.viewCollectionButton.click();
     await expect(this.page).toHaveURL(navUrl.collection);
+  }
+
+  // Category Section
+  async getCategoriesApi(): Promise<string[]> {
+    const [categoryResponse] = await Promise.all([
+      this.page.waitForResponse(
+        (resp) =>
+          resp.url().includes("/api/categories") &&
+          resp.request().method() === "GET" &&
+          resp.ok(),
+      ),
+      this.page.goto(config.url),
+    ]);
+
+    const body = await categoryResponse.json();
+    return body.data.map((category: any) => category.name);
+  }
+
+  async navigateToCategories(): Promise<void> {
+    const categories = await this.getCategoriesApi(); // array of category names
+    const categoriesCount = categories.length;
+
+    for (let index = 0; index < categoriesCount; index++) {
+      const category = categories[index];
+
+      await this.categoryLink.nth(index).click();
+      await expect(this.categoryHeader).toHaveText(category);
+      await this.navigateToHome();
+    }
   }
 }

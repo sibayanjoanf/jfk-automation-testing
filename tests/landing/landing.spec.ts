@@ -17,4 +17,8 @@ test.describe("Landing Management", async () => {
   test("navigateAndAssertHero - navigate to collection page and assert hero elements", async ({}) => {
     await landingPage.navigateAndAssertHero();
   });
+
+  test("navigateToCategories - navigate to product categories section", async ({}) => {
+    await landingPage.navigateToCategories();
+  });
 });
