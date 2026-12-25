@@ -4,6 +4,7 @@ import { config, navUrl } from "./landingdata";
 export class LandingPage {
   private readonly page: Page;
   private readonly heroHeading: Locator;
+  private readonly heroInfoText: Locator;
   private readonly headerNav: Locator;
   private readonly homeNavigation: Locator;
   private readonly aboutNavigation: Locator;
@@ -19,7 +20,10 @@ export class LandingPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.heroHeading = this.page.getByText("Product Category");
+    this.heroHeading = this.page
+      .getByRole("heading")
+      .filter({ hasText: "We build" });
+    this.heroInfoText = this.page.getByText("leading provider");
     this.headerNav = this.page.getByRole("navigation");
     this.homeNavigation = this.headerNav
       .getByRole("link")
@@ -124,7 +128,10 @@ export class LandingPage {
   }
 
   // Hero
-  async clickCollection(): Promise<void> {
+  async navigateAndAssertHero(): Promise<void> {
+    await expect(this.heroHeading).toBeVisible();
+    await expect(this.heroInfoText).toBeVisible();
     await this.viewCollectionButton.click();
+    await expect(this.page).toHaveURL(navUrl.collection);
   }
 }

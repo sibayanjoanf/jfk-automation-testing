@@ -9,7 +9,12 @@ test.describe("Landing Management", async () => {
     await landingPage.goToBaseUrl();
   });
 
+  // no collection drawer assertion yet
   test("navigateToHeaderNavs - navigate to header navigations", async ({}) => {
     await landingPage.navigateToHeaderNavs();
+  });
+
+  test("navigateAndAssertHero - navigate to collection page and assert hero elements", async ({}) => {
+    await landingPage.navigateAndAssertHero();
   });
 });
